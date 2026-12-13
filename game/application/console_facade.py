@@ -1,9 +1,10 @@
 from game.application.game_facade import GameFacade
 from game.application.game_mediator import GameMediator
-from game.application.handlers import BaseHandler, LoggingHandler, QueryHandler, UnitHandler
+from game.application.handlers import BaseHandler, LoggingHandler, QueryHandler, SaveLoadHandler, UnitHandler
 from game.logging.logging_proxy import LoggingProxy
 from game.logging.session import record, recording
 from game.persistence.memento import GameMemento
+from game.persistence.storage import GameLoader, GameSaver
 from game.persistence.world import capture, restore_world
 from game.units.unit_kind import UnitKind
 
@@ -12,7 +13,7 @@ class ConsoleFacade(GameFacade):
     def __init__(self, mediator: GameMediator, logger: LoggingProxy | None = None) -> None:
         self._game = mediator
         self._logger = logger if logger is not None else LoggingProxy()
-        self._handler = LoggingHandler(UnitHandler(BaseHandler(QueryHandler())))
+        self._handler = SaveLoadHandler(LoggingHandler(UnitHandler(BaseHandler(QueryHandler()))))
 
     def create_memento(self) -> GameMemento:
         return capture(self._game)
@@ -20,12 +21,20 @@ class ConsoleFacade(GameFacade):
     def restore(self, snapshot: GameMemento) -> None:
         self._game = restore_world(snapshot)
 
+    def save_game(self, filename: str) -> str:
+        GameSaver.save(self, filename)
+        return f"Игра сохранена: {filename}"
+
+    def load_game(self, filename: str) -> str:
+        self.restore(GameLoader.load(filename))
+        return f"Игра загружена: {filename}"
+
     def process_input(self, line: str) -> str:
         with recording(self._logger) as journal:
             record("USER", line)
             try:
                 result = self._handler.handle(line).execute(self)
-            except (ValueError, KeyError, IndexError, OverflowError) as error:
+            except (ValueError, KeyError, IndexError, OverflowError, OSError) as error:
                 result = f"Ошибка: {error}"
                 record("USER", result, "WARNING")
         return f"{result}\n{journal.error}" if journal.error else result
@@ -95,6 +104,6 @@ class ConsoleFacade(GameFacade):
         return "\n".join(lines)
 
     def help(self) -> str:
-        forms = [*LoggingHandler.usage.values(), *UnitHandler.usage.values(), *BaseHandler.usage.values(), *QueryHandler.usage.values()]
+        forms = [*SaveLoadHandler.usage.values(), *LoggingHandler.usage.values(), *UnitHandler.usage.values(), *BaseHandler.usage.values(), *QueryHandler.usage.values()]
         kinds = ", ".join(kind.value for kind in UnitKind)
         return "\n".join([*forms, f"Виды юнитов: {kinds}"])

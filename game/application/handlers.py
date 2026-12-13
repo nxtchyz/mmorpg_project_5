@@ -100,3 +100,15 @@ class LoggingHandler(Handler):
             case ["set_format", name]:
                 return commands.SetFormatCommand(name)
         raise ValueError(f"Формат: {self.usage[words[0]]}")
+
+
+class SaveLoadHandler(Handler):
+    usage = {"save": "save <файл>", "load": "load <файл>"}
+
+    def parse(self, words: list[str]) -> Command:
+        match words:
+            case ["save", filename]:
+                return commands.SaveCommand(filename)
+            case ["load", filename]:
+                return commands.LoadCommand(filename)
+        raise ValueError(f"Формат: {self.usage[words[0]]}")

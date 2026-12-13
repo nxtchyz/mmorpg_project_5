@@ -110,6 +110,8 @@ def rebuild(state: dict) -> GameMediator:
         terrain.place_neutral_object(number(entry, "x"), number(entry, "y"), obj)
 
     ids = set()
+    if not isinstance(data["buildings"], list) or not isinstance(data["reserves"], dict):
+        raise ValueError("Неверная структура зданий или резервов")
     for entry in data["buildings"]:
         bid = identifier(entry["building_id"])
         if bid in ids or entry["kind"] != "barracks":

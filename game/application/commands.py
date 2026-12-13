@@ -125,3 +125,19 @@ class SetFormatCommand(Command):
 
     def execute(self, receiver: GameFacade) -> str:
         return receiver.set_format(self.name)
+
+
+@dataclass(frozen=True)
+class SaveCommand(Command):
+    filename: str
+
+    def execute(self, receiver: GameFacade) -> str:
+        return receiver.save_game(self.filename)
+
+
+@dataclass(frozen=True)
+class LoadCommand(Command):
+    filename: str
+
+    def execute(self, receiver: GameFacade) -> str:
+        return receiver.load_game(self.filename)

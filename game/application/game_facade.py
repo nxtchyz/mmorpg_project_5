@@ -48,3 +48,9 @@ class GameFacade(Protocol):
 
     def set_format(self, name: str) -> str:
         ...
+
+    def save_game(self, filename: str) -> str:
+        ...
+
+    def load_game(self, filename: str) -> str:
+        ...
