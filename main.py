@@ -117,6 +117,7 @@ def main() -> None:
     modes.add_argument("--lab1", action="store_true", help="демо первой лабораторной")
     modes.add_argument("--lab2", action="store_true", help="демо второй лабораторной")
     modes.add_argument("--lab4", action="store_true", help="демо журнала событий")
+    modes.add_argument("--lab5", action="store_true", help="демо сохранения и загрузки")
     args = parser.parse_args()
     if args.lab1:
         from demo_lab1 import main as previous_demo
@@ -124,6 +125,9 @@ def main() -> None:
     elif args.lab2:
         from demo_lab2 import main as previous_demo
         previous_demo()
+    elif args.lab5:
+        from demo_lab5 import run_demo
+        run_demo(new_game())
     elif args.lab4:
         logging_demo(new_game())
     elif args.demo:

@@ -22,12 +22,24 @@ class ConsoleFacade(GameFacade):
         self._game = restore_world(snapshot)
 
     def save_game(self, filename: str) -> str:
-        GameSaver.save(self, filename)
-        return f"Игра сохранена: {filename}"
+        try:
+            GameSaver.save(self, filename)
+        except (ValueError, OSError) as error:
+            record("SAVE", f"{filename}: {error}", "ERROR")
+            raise
+        result = f"Игра сохранена: {filename}"
+        record("SAVE", result)
+        return result
 
     def load_game(self, filename: str) -> str:
-        self.restore(GameLoader.load(filename))
-        return f"Игра загружена: {filename}"
+        try:
+            self.restore(GameLoader.load(filename))
+        except (ValueError, OSError) as error:
+            record("LOAD", f"{filename}: {error}", "ERROR")
+            raise
+        result = f"Игра загружена: {filename}"
+        record("LOAD", result)
+        return result
 
     def process_input(self, line: str) -> str:
         with recording(self._logger) as journal:
