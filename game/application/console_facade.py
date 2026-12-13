@@ -3,6 +3,8 @@ from game.application.game_mediator import GameMediator
 from game.application.handlers import BaseHandler, LoggingHandler, QueryHandler, UnitHandler
 from game.logging.logging_proxy import LoggingProxy
 from game.logging.session import record, recording
+from game.persistence.memento import GameMemento
+from game.persistence.world import capture, restore_world
 from game.units.unit_kind import UnitKind
 
 
@@ -11,6 +13,12 @@ class ConsoleFacade(GameFacade):
         self._game = mediator
         self._logger = logger if logger is not None else LoggingProxy()
         self._handler = LoggingHandler(UnitHandler(BaseHandler(QueryHandler())))
+
+    def create_memento(self) -> GameMemento:
+        return capture(self._game)
+
+    def restore(self, snapshot: GameMemento) -> None:
+        self._game = restore_world(snapshot)
 
     def process_input(self, line: str) -> str:
         with recording(self._logger) as journal:
